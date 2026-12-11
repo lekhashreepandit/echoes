@@ -288,8 +288,24 @@ h3 { margin: 0; }
 
 .search-box input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: white; padding: 0; }
 
-.filter-row { display: flex; gap: 8px; margin: 16px 0; }
-.filter-chip { border: 1px solid #34373a; color: #a4a6a8; background: #1b1d20; border-radius: 20px; padding: 8px 15px; font-size: 11px; }
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  width: 100%;
+}
+
+.filter-chip {
+  border: 1px solid #34373a;
+  color: #a4a6a8;
+  background: #1b1d20;
+  border-radius: 20px;
+  padding: 8px 15px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
 .filter-chip.selected { background: #c6f277; color: #171a11; border-color: #c6f277; font-weight: 750; }
 
 .full-list .song-card { border: 1px solid #2b2e31; background: #1b1d20; border-radius: 16px; padding: 4px 12px 13px; }

@@ -79,7 +79,17 @@ export default function SongsPage(props: SongsPageProps) {
       item.instrument === techniqueFilter;
 
     return matchesSearch && matchesFilter;
-});
+  });
+
+  const handleDeletePracticeItem = (item: PracticeItem) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${item.title}"?`
+    );
+
+    if (confirmed) {
+      onDeletePracticeItem(item.id);
+    }
+  };
 
   return (
     <>
@@ -250,7 +260,7 @@ export default function SongsPage(props: SongsPageProps) {
                   <button
                     type="button"
                     className="song-delete-button"
-                    onClick={() => onDeletePracticeItem(item.id)}
+                    onClick={() => handleDeletePracticeItem(item)}
                     aria-label={`Delete ${item.title}`}
                   >
                     <Trash2 size={17} />
@@ -281,7 +291,8 @@ export default function SongsPage(props: SongsPageProps) {
 
             {filteredPracticeItems.length === 0 && (
               <div className="empty-state">
-                <strong>No techniques or exercises found</strong>
+                <Music2 size={30} />
+                <strong>No techniques found</strong>
                 <span>
                   Try another search or add a new technique.
                 </span>
@@ -290,7 +301,6 @@ export default function SongsPage(props: SongsPageProps) {
           </div>
         </section>
       )}
-
     </>
   );
 }
