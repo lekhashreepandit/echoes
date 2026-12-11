@@ -7,7 +7,8 @@ import {
   UserRound,
   Plus,
   Play,
-  X
+  X,
+  Bell
 } from 'lucide-react';
 
 import { supabase } from './lib/supabase';
@@ -22,6 +23,8 @@ import ProfilePage from './pages/ProfilePage';
 import Modal from './components/common/Modal';
 import NavItem from './components/common/NavItem';
 import AddFriendsPage from './pages/AddFriendsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import FriendActivityPage from './pages/FriendActivityPage';
 
 import type {
   Tab,
@@ -120,6 +123,12 @@ function MusicApp() {
   const [activeTab, setActiveTab] = useState<Tab>('home');
 
   const [showAddFriends, setShowAddFriends] = useState(false);
+  const [selectedFriend, setSelectedFriend] = useState<{
+    user_id: string;
+    display_name: string;
+  } | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const [songs, setSongs] = useState<Song[]>([]);
   const [songsLoading, setSongsLoading] = useState(true);
@@ -385,6 +394,62 @@ function MusicApp() {
     }
 
     loadProfileName();
+  }, [user?.id]);
+
+  // Load and listen for unread notifications
+  useEffect(() => {
+    if (!user?.id) return;
+
+    let cancelled = false;
+
+    const loadUnreadCount = async () => {
+      const { count, error } = await supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('recipient_id', user.id)
+        .is('read_at', null);
+
+      if (error) {
+        console.error('Failed to load unread count:', error);
+        return;
+      }
+
+      if (!cancelled) {
+        setUnreadCount(count ?? 0);
+      }
+    };
+
+    // Initial count
+    loadUnreadCount();
+
+    // Listen for new notifications
+    const channel = supabase
+      .channel(`notifications-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `recipient_id=eq.${user.id}`,
+        },
+        (payload) => {
+          console.log('New notification received:', payload);
+          loadUnreadCount();
+        }
+      )
+      .subscribe((status, error) => {
+        console.log('Notification Realtime status:', status);
+
+        if (error) {
+          console.error('Notification Realtime error:', error);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      supabase.removeChannel(channel);
+    };
   }, [user?.id]);
 
   // Add a song
@@ -1003,78 +1068,105 @@ function MusicApp() {
         </div>
 
         <button
-          className="avatar"
-          onClick={() => setActiveTab('profile')}
-          aria-label="Open profile"
+          className="icon-button notification-bell"
+          onClick={() => {
+              setUnreadCount(0);
+              setShowNotifications(true)
+            }
+          }
+          aria-label={`Open notifications${
+            unreadCount > 0 ? `, ${unreadCount} unread` : ''
+          }`}
         >
-          {profileName?.trim().charAt(0).toUpperCase() || 'U'}
+          <Bell size={21} />
+
+          {unreadCount > 0 && (
+            <span className="notification-badge">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
         </button>
+        
       </header>
 
       <main className="main-content">
-        {errorMessage && (
-          <div className="auth-error">
-            {errorMessage}
-          </div>
-        )}
-
-        {activeTab === 'home' && (
-          <HomePage
-            streakStats={streakStats}
-            monthLabel={monthLabel}
-            monthlyPracticeMinutes={monthlyPracticeMinutes}
-            songsLearntThisMonth={songsLearntThisMonth}
-            songsLearningThisMonth={songsLearningThisMonth}
-            techniquesLearntThisMonth={techniquesLearntThisMonth}
-            techniquesLearningThisMonth={techniquesLearningThisMonth}
-            isCurrentMonth={isCurrentMonth}
-            onChangeMonth={changeMonth}
-            onLogPractice={() => setShowPractice(true)}
+        {showNotifications ? (
+          <NotificationsPage
+            onBack={() => setShowNotifications(false)}
           />
-        )}
+        ) : (
+          <>
+            {errorMessage && (
+              <div className="auth-error">
+                {errorMessage}
+              </div>
+            )}
 
-        {activeTab === 'library' && (
-          <SongsPage
-            songs={songs}
-            songsLoading={songsLoading}
-            instruments={instruments}
-            search={search}
-            filter={filter}
-            practiceItems={practiceItems}
-            onSearchChange={setSearch}
-            onFilterChange={setFilter}
-            onAddSong={() => setShowAddSong(true)}
-            onUpdateProgress={updateProgress}
-            onDeleteSong={deleteSong}
-            onAddPracticeItem={() => setShowAddPracticeItem(true)}
-            onUpdatePracticeItemProgress={updatePracticeItemProgress}
-            onDeletePracticeItem={deletePracticeItem}
-          />
-        )}
+            {activeTab === 'home' && (
+              <HomePage
+                streakStats={streakStats}
+                monthLabel={monthLabel}
+                monthlyPracticeMinutes={monthlyPracticeMinutes}
+                songsLearntThisMonth={songsLearntThisMonth}
+                songsLearningThisMonth={songsLearningThisMonth}
+                techniquesLearntThisMonth={techniquesLearntThisMonth}
+                techniquesLearningThisMonth={techniquesLearningThisMonth}
+                isCurrentMonth={isCurrentMonth}
+                onChangeMonth={changeMonth}
+                onLogPractice={() => setShowPractice(true)}
+              />
+            )}
 
-        {activeTab === 'together' && (
-          showAddFriends ? (
-            <AddFriendsPage
-              onBack={() => setShowAddFriends(false)}
-            />
-          ) : (
-            <TogetherPage
-              onAddFriends={() => setShowAddFriends(true)}
-            />
-          )
-        )}
+            {activeTab === 'library' && (
+              <SongsPage
+                songs={songs}
+                songsLoading={songsLoading}
+                instruments={instruments}
+                search={search}
+                filter={filter}
+                practiceItems={practiceItems}
+                onSearchChange={setSearch}
+                onFilterChange={setFilter}
+                onAddSong={() => setShowAddSong(true)}
+                onUpdateProgress={updateProgress}
+                onDeleteSong={deleteSong}
+                onAddPracticeItem={() => setShowAddPracticeItem(true)}
+                onUpdatePracticeItemProgress={updatePracticeItemProgress}
+                onDeletePracticeItem={deletePracticeItem}
+              />
+            )}
 
-        {activeTab === 'profile' && (
-          <ProfilePage
-            name={profileName}
-            email={user?.email}
-            instruments={instruments}
-            newInstrumentName={newInstrumentName}
-            onInstrumentNameChange={setNewInstrumentName}
-            onAddInstrument={addInstrument}
-            onDeleteInstrument={deleteInstrument}
-            onSignOut={signOut}
-          />
+            {activeTab === 'together' && (
+              selectedFriend !== null ? (
+                <FriendActivityPage
+                  friend={selectedFriend}
+                  onBack={() => setSelectedFriend(null)}
+                />
+              ) : showAddFriends ? (
+                <AddFriendsPage
+                  onBack={() => setShowAddFriends(false)}
+                />
+              ) : (
+                <TogetherPage
+                  onAddFriends={() => setShowAddFriends(true)}
+                  onSelectFriend={friend => setSelectedFriend(friend)}
+                />
+              )
+            )}
+
+            {activeTab === 'profile' && (
+              <ProfilePage
+                name={profileName}
+                email={user?.email}
+                instruments={instruments}
+                newInstrumentName={newInstrumentName}
+                onInstrumentNameChange={setNewInstrumentName}
+                onAddInstrument={addInstrument}
+                onDeleteInstrument={deleteInstrument}
+                onSignOut={signOut}
+              />
+            )}
+          </>
         )}
       </main>
 
@@ -1091,28 +1183,40 @@ function MusicApp() {
           icon={<Home />}
           label="Home"
           active={activeTab === 'home'}
-          onClick={() => setActiveTab('home')}
+          onClick={() => {
+            setShowNotifications(false);
+            setActiveTab('home')}
+          }
         />
 
         <NavItem
           icon={<Music2 />}
           label="Library"
           active={activeTab === 'library'}
-          onClick={() => setActiveTab('library')}
+          onClick={() => {
+            setShowNotifications(false);
+            setActiveTab('library')}
+          }
         />
 
         <NavItem
           icon={<Users />}
           label="Together"
           active={activeTab === 'together'}
-          onClick={() => setActiveTab('together')}
+          onClick={() => {
+            setShowNotifications(false);
+            setActiveTab('together')}
+          }
         />
 
         <NavItem
           icon={<UserRound />}
           label="Profile"
           active={activeTab === 'profile'}
-          onClick={() => setActiveTab('profile')}
+          onClick={() => {
+            setShowNotifications(false);
+            setActiveTab('profile')}
+          }
         />
       </nav>
 

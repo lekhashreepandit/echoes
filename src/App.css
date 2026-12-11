@@ -2312,3 +2312,482 @@ main.main-content:has(.profile-page) {
   padding-top: 23px;
   padding-bottom: 23px;
 }
+
+
+/* Notification bell in the top header */
+.notification-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+/* Notifications page */
+.notifications-page {
+  width: 100%;
+  min-height: 100%;
+}
+
+.notifications-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  margin-bottom: 20px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.notifications-heading {
+  margin-bottom: 28px;
+}
+
+.notifications-heading h1 {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 25px;
+}
+
+.notifications-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notifications-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 65px 24px;
+}
+
+.notifications-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--surface-secondary);
+  color: #c6f277;
+}
+
+.notifications-empty-state h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.notifications-empty-state p {
+  max-width: 270px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.together-friend-clickable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+}
+
+.together-friend-arrow {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.together-friend-clickable:hover .together-friend-arrow {
+  transform: translateX(3px);
+  color: #c6f277;
+}
+
+.friend-activity-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 20px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.friend-activity-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.friend-activity-heading h3 {
+  margin: 0 0 4px;
+  color: var(--text);
+}
+
+.friend-activity-heading p,
+.friend-activity-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.friend-activity-title {
+  margin-bottom: 16px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.friend-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.friend-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.friend-activity-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface-secondary);
+  color: #c6f277;
+}
+
+.friend-activity-item h4 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.together-friend-clickable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+}
+
+.together-friend-arrow {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.together-friend-clickable:hover .together-friend-arrow {
+  transform: translateX(3px);
+  color: #c6f277;
+}
+
+.friend-activity-page {
+  width: 100%;
+  min-height: 100%;
+}
+
+.friend-activity-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 24px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.friend-activity-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.friend-activity-heading h2 {
+  margin: 0 0 4px;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.friend-activity-heading p,
+.friend-activity-details p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.friend-activity-title {
+  margin-bottom: 16px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.friend-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.friend-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.friend-activity-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--surface-secondary);
+  color: #c6f277;
+}
+
+.friend-activity-details h4 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.together-connections-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.together-connections-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.together-connections-info h2 {
+  margin-top: 0;
+}
+
+.together-connections-info .together-section-subtitle {
+  margin-bottom: 0;
+}
+
+.together-connections-info .together-friend-count {
+  display: block;
+  margin-top: 7px;
+}
+
+.together-add-compact {
+  flex-shrink: 0;
+  width: auto;
+  margin-top: 0;
+}
+
+.together-friend-count {
+  display: block;
+  margin-top: 7px;
+}
+
+/* Give kudos */
+.friend-kudos-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  flex-wrap: nowrap;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.friend-kudos-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.friend-kudos-content h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.friend-kudos-content p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.friend-kudos-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: #39442c;
+  color: #c6f277;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  max-width: 45%;
+  box-sizing: border-box;
+}
+
+.friend-kudos-button:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.friend-kudos-button.kudos-sent {
+  background: var(--surface-secondary);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.friend-kudos-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #e58b8b;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .friend-kudos-card {
+    align-items: stretch;
+  }
+
+  .friend-kudos-button {
+    width: 100%;
+  }
+}
+
+
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.notification-item.is-unread {
+  background: var(--surface-secondary);
+  border-color: #52613d;
+}
+
+.notification-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #39442c;
+  color: #c6f277;
+}
+
+.notification-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-details p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.notification-details p strong {
+  font-weight: 700;
+}
+
+.notification-details span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.notification-read-check {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+/* Unread notification badge */
+.notification-bell {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+  background: #e05252;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--surface);
+}
+
