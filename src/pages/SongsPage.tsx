@@ -5,7 +5,6 @@ import {
   Search,
   Music2,
   Trash2,
-  Check
 } from 'lucide-react';
 
 import SongCard from '../components/songs/SongCard';
