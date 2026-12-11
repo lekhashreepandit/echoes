@@ -185,10 +185,6 @@ export default function AuthScreen() {
             {mode === 'login' ? 'Register' : 'Sign in'}
           </button>
         </p>
-
-        <p className="login-footer">
-          A private space for making music together.
-        </p>
       </div>
     </main>
   );

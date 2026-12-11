@@ -1,4 +1,4 @@
-export type Tab = 'home' | 'library' | 'collaborate' | 'profile';
+export type Tab = 'home' | 'library' | 'together' | 'profile';
 export type Instrument = string;
 
 export interface Song {

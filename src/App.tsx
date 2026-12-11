@@ -16,11 +16,12 @@ import AuthScreen from './components/AuthScreen';
 
 import HomePage from './pages/HomePage';
 import SongsPage from './pages/SongsPage';
-import CollaboratePage from './pages/CollaboratePage';
+import TogetherPage from './pages/TogetherPage';
 import ProfilePage from './pages/ProfilePage';
 
 import Modal from './components/common/Modal';
 import NavItem from './components/common/NavItem';
+import AddFriendsPage from './pages/AddFriendsPage';
 
 import type {
   Tab,
@@ -118,6 +119,8 @@ function MusicApp() {
 
   const [activeTab, setActiveTab] = useState<Tab>('home');
 
+  const [showAddFriends, setShowAddFriends] = useState(false);
+
   const [songs, setSongs] = useState<Song[]>([]);
   const [songsLoading, setSongsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
@@ -131,10 +134,10 @@ function MusicApp() {
   const [newTitle, setNewTitle] = useState('');
   const [newArtist, setNewArtist] = useState('');
   const [newInstrument, setNewInstrument] =
-    useState<Instrument>('Guitar');
+    useState<Instrument>('');
 
   const [practiceInstrument, setPracticeInstrument] =
-    useState<Instrument>('Guitar');
+    useState<Instrument>('');
 
   const [practiceDuration, setPracticeDuration] = useState('15');
   const [practiceStarted, setPracticeStarted] = useState(false);
@@ -169,7 +172,9 @@ function MusicApp() {
     useState('');
 
   const [selectedPracticeInstrument, setSelectedPracticeInstrument] =
-  useState('Guitar');
+  useState('');
+
+  const [profileName, setProfileName] = useState('');
 
   // Load songs and instruments
   useEffect(() => {
@@ -235,19 +240,7 @@ function MusicApp() {
       }
 
       if (!data || data.length === 0) {
-        const { error: insertError } = await supabase
-          .from('user_instruments')
-          .insert({
-            user_id: user.id,
-            instrument_name: 'Guitar'
-          });
-
-        if (insertError) {
-          setErrorMessage(insertError.message);
-          return;
-        }
-
-        setInstruments(['Guitar']);
+        setInstruments([]);
         return;
       }
 
@@ -370,6 +363,30 @@ function MusicApp() {
     loadDashboardData();
   }, [user?.id, selectedMonth]);
 
+  useEffect(() => {
+    async function loadProfileName() {
+      if (!user) {
+        setProfileName('');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('display_name')
+        .eq('id', user.id)
+        .single();
+
+      if (error) {
+        console.error('Failed to load profile name:', error);
+        return;
+      }
+
+      setProfileName(data?.display_name ?? '');
+    }
+
+    loadProfileName();
+  }, [user?.id]);
+
   // Add a song
   async function addSong(e: React.FormEvent) {
     e.preventDefault();
@@ -378,13 +395,21 @@ function MusicApp() {
 
     setErrorMessage('');
 
+    const instrumentToSave =
+      newInstrument || instruments[0] || '';
+
+    if (!instrumentToSave) {
+      setErrorMessage('Please add an instrument first.');
+      return;
+    }
+
     const { data, error } = await supabase
       .from('songs')
       .insert({
         user_id: user.id,
         title: newTitle.trim(),
         artist: newArtist.trim() || null,
-        instrument: newInstrument
+        instrument: instrumentToSave
       })
       .select('id, title, artist, instrument')
       .single();
@@ -405,10 +430,7 @@ function MusicApp() {
       });
 
     if (progressError) {
-      console.error(
-        'Failed to create song progress:',
-        progressError
-      );
+      console.error('Failed to create song progress:', progressError);
       setErrorMessage(progressError.message);
       return;
     }
@@ -425,7 +447,7 @@ function MusicApp() {
 
     setNewTitle('');
     setNewArtist('');
-    setNewInstrument('Guitar');
+    setNewInstrument(instruments[0] || ('' as Instrument));
     setShowAddSong(false);
   }
 
@@ -706,13 +728,23 @@ function MusicApp() {
 
     if (!user || !newPracticeItemTitle.trim()) return;
 
+    setErrorMessage('');
+
+    const instrumentToSave =
+      selectedPracticeInstrument || instruments[0] || '';
+
+    if (!instrumentToSave) {
+      setErrorMessage('Please add an instrument first.');
+      return;
+    }
+
     const { data, error } = await supabase
       .from('practice_items')
       .insert({
         user_id: user.id,
         title: newPracticeItemTitle.trim(),
         item_type: 'technique',
-        instrument: selectedPracticeInstrument,
+        instrument: instrumentToSave,
         progress: 0,
         status: 'learning',
         completed_at: null
@@ -975,7 +1007,7 @@ function MusicApp() {
           onClick={() => setActiveTab('profile')}
           aria-label="Open profile"
         >
-          {user?.email?.charAt(0).toUpperCase() || 'U'}
+          {profileName?.trim().charAt(0).toUpperCase() || 'U'}
         </button>
       </header>
 
@@ -1020,12 +1052,21 @@ function MusicApp() {
           />
         )}
 
-        {activeTab === 'collaborate' && (
-          <CollaboratePage />
+        {activeTab === 'together' && (
+          showAddFriends ? (
+            <AddFriendsPage
+              onBack={() => setShowAddFriends(false)}
+            />
+          ) : (
+            <TogetherPage
+              onAddFriends={() => setShowAddFriends(true)}
+            />
+          )
         )}
 
         {activeTab === 'profile' && (
           <ProfilePage
+            name={profileName}
             email={user?.email}
             instruments={instruments}
             newInstrumentName={newInstrumentName}
@@ -1062,9 +1103,9 @@ function MusicApp() {
 
         <NavItem
           icon={<Users />}
-          label="Collaborate"
-          active={activeTab === 'collaborate'}
-          onClick={() => setActiveTab('collaborate')}
+          label="Together"
+          active={activeTab === 'together'}
+          onClick={() => setActiveTab('together')}
         />
 
         <NavItem
