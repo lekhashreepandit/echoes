@@ -10,10 +10,11 @@ import {
   LockKeyhole,
   Eye,
   EyeOff,
-  ChevronDown,
-  ChevronUp,
+  ChevronRight,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Settings,
+  ArrowLeft
 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
@@ -30,6 +31,8 @@ interface ProfilePageProps {
   onSignOut: () => void;
 }
 
+type SettingsView = 'main' | 'instruments' | 'password';
+
 export default function ProfilePage({
   name,
   email,
@@ -41,7 +44,8 @@ export default function ProfilePage({
   onSignOut
 }: ProfilePageProps) {
 
-  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsView, setSettingsView] = useState<SettingsView>('main');
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -59,8 +63,10 @@ export default function ProfilePage({
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
+
     setPasswordMessage('');
     setPasswordError('');
+
     setShowCurrentPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
@@ -83,24 +89,29 @@ export default function ProfilePage({
     }
 
     if (newPassword.length < 8) {
-      setPasswordError('Your new password must contain at least 8 characters.');
+      setPasswordError(
+        'Your new password must contain at least 8 characters.'
+      );
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError('New password and confirmation do not match.');
+      setPasswordError(
+        'New password and confirmation do not match.'
+      );
       return;
     }
 
     if (currentPassword === newPassword) {
-      setPasswordError('Your new password must be different from your current password.');
+      setPasswordError(
+        'Your new password must be different from your current password.'
+      );
       return;
     }
 
     setPasswordLoading(true);
 
     try {
-      // Verify the current password.
       const { error: verifyError } =
         await supabase.auth.signInWithPassword({
           email,
@@ -111,7 +122,6 @@ export default function ProfilePage({
         throw new Error('Your current password is incorrect.');
       }
 
-      // Update the password.
       const { error: updateError } =
         await supabase.auth.updateUser({
           password: newPassword
@@ -121,7 +131,9 @@ export default function ProfilePage({
         throw updateError;
       }
 
-      setPasswordMessage('Your password has been updated successfully.');
+      setPasswordMessage(
+        'Your password has been updated successfully.'
+      );
 
       setCurrentPassword('');
       setNewPassword('');
@@ -142,12 +154,25 @@ export default function ProfilePage({
     }
   };
 
-  const togglePasswordForm = () => {
-    if (showPasswordForm) {
-      resetPasswordForm();
-    }
+  const openSettings = () => {
+    setSettingsOpen(true);
+    setSettingsView('main');
+  };
 
-    setShowPasswordForm(!showPasswordForm);
+  const closeSettings = () => {
+    setSettingsOpen(false);
+    setSettingsView('main');
+    resetPasswordForm();
+  };
+
+  const goBackToSettings = () => {
+    resetPasswordForm();
+    setSettingsView('main');
+  };
+
+  const openPasswordPage = () => {
+    resetPasswordForm();
+    setSettingsView('password');
   };
 
   return (
@@ -155,246 +180,362 @@ export default function ProfilePage({
 
       <div className="profile-scroll-content">
 
-        <section className="page-heading">
-          <p className="eyebrow">YOUR ACCOUNT</p>
-          <h1>Profile</h1>
-          <p className="muted">Your Echoes account.</p>
-        </section>
+        {!settingsOpen ? (
+          <>
+            {/* Profile heading */}
+            <section className="page-heading">
+              <p className="eyebrow">YOUR ACCOUNT</p>
+              <h1>Profile</h1>
+              <p className="muted">Your Echoes account.</p>
+            </section>
 
-        {/* Profile identity */}
-        <section className="profile-card">
-          <div className="profile-initial">
-            {name?.trim().charAt(0).toUpperCase() || 'U'}
-          </div>
+            {/* Profile identity */}
+            <section className="profile-card">
+              <div className="profile-initial">
+                {name?.trim().charAt(0).toUpperCase() || 'U'}
+              </div>
 
-          <strong>{name?.trim() || 'Echoes Member'}</strong>
-          <span className="profile-email">{email}</span>
+              <strong>{name?.trim() || 'Echoes Member'}</strong>
+              <span className="profile-email">{email}</span>
 
-          <div className="profile-member-label">
-            <span className="profile-member-dot" />
-            Echoes Member
-          </div>
-        </section>
+              <div className="profile-member-label">
+                <span className="profile-member-dot" />
+                Echoes Member
+              </div>
+            </section>
 
-        {/* Instrument management */}
-        <section className="content-section">
-          <h2>Your instruments</h2>
-          <p className="muted small">
-            Manage the instruments you want to learn and practice.
-          </p>
-
-          <div className="instrument-list">
-            {instruments.map(instrument => (
-              <div className="profile-option" key={instrument}>
-                <div className="instrument-info">
-                  {instrument.toLowerCase() === 'guitar'
-                    ? <Guitar size={21} />
-                    : <Music2 size={21} />}
-
-                  <span>{instrument}</span>
+            {/* Settings entry */}
+            <section className="content-section profile-settings-entry">
+              <button
+                type="button"
+                className="profile-settings-button"
+                onClick={openSettings}
+              >
+                <div className="profile-settings-icon">
+                  <Settings size={21} />
                 </div>
+
+                <div className="profile-settings-info">
+                  <strong>Settings</strong>
+                  <span>
+                    Manage your instruments and account settings
+                  </span>
+                </div>
+
+                <ChevronRight size={20} />
+              </button>
+            </section>
+          </>
+        ) : (
+          <>
+            {/* Settings heading */}
+            <section className="page-heading settings-page-heading">
+              <button
+                type="button"
+                className="settings-back-button"
+                onClick={
+                  settingsView === 'main'
+                    ? closeSettings
+                    : goBackToSettings
+                }
+              >
+                <ArrowLeft size={19} />
+                <span>
+                  {settingsView === 'main' ? 'Profile' : 'Settings'}
+                </span>
+              </button>
+
+              <p className="eyebrow">YOUR ACCOUNT</p>
+
+              <h1>
+                {settingsView === 'main' && 'Settings'}
+                {settingsView === 'instruments' && 'Instruments'}
+                {settingsView === 'password' && 'Change Password'}
+              </h1>
+
+              <p className="muted">
+                {settingsView === 'main' &&
+                  'Manage your Echoes account settings.'}
+
+                {settingsView === 'instruments' &&
+                  'Manage the instruments you want to learn and practice.'}
+
+                {settingsView === 'password' &&
+                  'Update your account password.'}
+              </p>
+            </section>
+
+            {/* Main settings menu */}
+            {settingsView === 'main' && (
+              <section className="content-section settings-menu">
 
                 <button
                   type="button"
-                  className="instrument-delete-button"
-                  onClick={() => onDeleteInstrument(instrument)}
-                  aria-label={`Delete ${instrument}`}
-                  title={`Delete ${instrument}`}
+                  className="settings-menu-item"
+                  onClick={() => setSettingsView('instruments')}
                 >
-                  <Trash2 size={17} />
+                  <div className="settings-menu-icon">
+                    <Music2 size={21} />
+                  </div>
+
+                  <div className="settings-menu-info">
+                    <strong>Instruments</strong>
+                    <span>
+                      Add or remove your instruments
+                    </span>
+                  </div>
+
+                  <ChevronRight size={19} />
                 </button>
-              </div>
-            ))}
-          </div>
 
-          <form
-            className="instrument-add-form"
-            onSubmit={onAddInstrument}
-          >
-            <input
-              type="text"
-              placeholder="Enter instrument name"
-              value={newInstrumentName}
-              onChange={e => onInstrumentNameChange(e.target.value)}
-              required
-            />
-
-            <button
-              type="submit"
-              className="add-button"
-            >
-              <Plus size={18} />
-              Add Instrument
-            </button>
-          </form>
-        </section>
-
-        {/* Security and password management */}
-        <section className="content-section profile-security-section">
-
-          <h2>Security</h2>
-          <p className="muted small">
-            Manage your Echoes account security.
-          </p>
-
-          <button
-            type="button"
-            className="profile-option profile-security-toggle"
-            onClick={togglePasswordForm}
-            aria-expanded={showPasswordForm}
-          >
-            <div className="instrument-info">
-              <LockKeyhole size={21} />
-              <div>
-                <strong>Change password</strong>
-                <span className="muted small">
-                  Update your account password.
-                </span>
-              </div>
-            </div>
-
-            {showPasswordForm
-              ? <ChevronUp size={19} />
-              : <ChevronDown size={19} />}
-          </button>
-
-          {showPasswordForm && (
-            <form
-              className="change-password-form"
-              onSubmit={handleChangePassword}
-            >
-
-              {/* Current password */}
-              <div className="password-field">
-                <label htmlFor="current-password">
-                  Current password
-                </label>
-
-                <div className="password-input-wrapper">
-                  <input
-                    id="current-password"
-                    type={showCurrentPassword ? 'text' : 'password'}
-                    placeholder="Enter current password"
-                    value={currentPassword}
-                    onChange={e => setCurrentPassword(e.target.value)}
-                    autoComplete="current-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showCurrentPassword
-                      ? <EyeOff size={18} />
-                      : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              {/* New password */}
-              <div className="password-field">
-                <label htmlFor="new-password">
-                  New password
-                </label>
-
-                <div className="password-input-wrapper">
-                  <input
-                    id="new-password"
-                    type={showNewPassword ? 'text' : 'password'}
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={e => setNewPassword(e.target.value)}
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showNewPassword
-                      ? <EyeOff size={18} />
-                      : <Eye size={18} />}
-                  </button>
-                </div>
-
-                <span className="muted small">
-                  Use at least 8 characters.
-                </span>
-              </div>
-
-              {/* Confirm password */}
-              <div className="password-field">
-                <label htmlFor="confirm-password">
-                  Confirm new password
-                </label>
-
-                <div className="password-input-wrapper">
-                  <input
-                    id="confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    placeholder="Re-enter new password"
-                    value={confirmPassword}
-                    onChange={e => setConfirmPassword(e.target.value)}
-                    autoComplete="new-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirmPassword
-                      ? <EyeOff size={18} />
-                      : <Eye size={18} />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Error message */}
-              {passwordError && (
-                <div className="password-feedback password-error">
-                  <AlertCircle size={17} />
-                  <span>{passwordError}</span>
-                </div>
-              )}
-
-              {/* Success message */}
-              {passwordMessage && (
-                <div className="password-feedback password-success">
-                  <CheckCircle2 size={17} />
-                  <span>{passwordMessage}</span>
-                </div>
-              )}
-
-              <div className="password-form-actions">
                 <button
                   type="button"
-                  className="password-cancel-button"
-                  onClick={togglePasswordForm}
-                  disabled={passwordLoading}
+                  className="settings-menu-item"
+                  onClick={openPasswordPage}
                 >
-                  Cancel
+                  <div className="settings-menu-icon">
+                    <LockKeyhole size={21} />
+                  </div>
+
+                  <div className="settings-menu-info">
+                    <strong>Change Password</strong>
+                    <span>
+                      Update your account password
+                    </span>
+                  </div>
+
+                  <ChevronRight size={19} />
                 </button>
 
-                <button
-                  type="submit"
-                  className="add-button"
-                  disabled={passwordLoading}
+              </section>
+            )}
+
+            {/* Instruments */}
+            {settingsView === 'instruments' && (
+              <section className="content-section">
+
+                <div className="instrument-list">
+                  {instruments.length > 0 ? (
+                    instruments.map(instrument => (
+                      <div className="profile-option" key={instrument}>
+                        <div className="instrument-info">
+                          {instrument.toLowerCase() === 'guitar'
+                            ? <Guitar size={21} />
+                            : <Music2 size={21} />}
+
+                          <span>{instrument}</span>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="instrument-delete-button"
+                          onClick={() => onDeleteInstrument(instrument)}
+                          aria-label={`Delete ${instrument}`}
+                          title={`Delete ${instrument}`}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="empty-state">
+                      <Music2 size={30} />
+                      <strong>No instruments added</strong>
+                      <span>
+                        Add an instrument to start tracking your practice.
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <form
+                  className="instrument-add-form"
+                  onSubmit={onAddInstrument}
                 >
-                  {passwordLoading ? 'Updating...' : 'Update password'}
-                </button>
-              </div>
+                  <input
+                    type="text"
+                    placeholder="Enter instrument name"
+                    value={newInstrumentName}
+                    onChange={e =>
+                      onInstrumentNameChange(e.target.value)
+                    }
+                    required
+                  />
 
-            </form>
-          )}
+                  <button
+                    type="submit"
+                    className="add-button"
+                  >
+                    <Plus size={18} />
+                    Add Instrument
+                  </button>
+                </form>
 
-        </section>
+              </section>
+            )}
+
+            {/* Change Password */}
+            {settingsView === 'password' && (
+              <section className="content-section profile-security-section">
+
+                <form
+                  className="change-password-form"
+                  onSubmit={handleChangePassword}
+                >
+
+                  {/* Current password */}
+                  <div className="password-field">
+                    <div className="password-input-wrapper">
+                      <input
+                        id="current-password"
+                        type={
+                          showCurrentPassword ? 'text' : 'password'
+                        }
+                        placeholder="Enter current password"
+                        value={currentPassword}
+                        onChange={e =>
+                          setCurrentPassword(e.target.value)
+                        }
+                        autoComplete="current-password"
+                        required
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowCurrentPassword(!showCurrentPassword)
+                        }
+                        aria-label={
+                          showCurrentPassword
+                            ? 'Hide password'
+                            : 'Show password'
+                        }
+                      >
+                        {showCurrentPassword
+                          ? <EyeOff size={18} />
+                          : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* New password */}
+                  <div className="password-field">
+                    <div className="password-input-wrapper">
+                      <input
+                        id="new-password"
+                        type={
+                          showNewPassword ? 'text' : 'password'
+                        }
+                        placeholder="Enter new password"
+                        value={newPassword}
+                        onChange={e =>
+                          setNewPassword(e.target.value)
+                        }
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowNewPassword(!showNewPassword)
+                        }
+                        aria-label={
+                          showNewPassword
+                            ? 'Hide password'
+                            : 'Show password'
+                        }
+                      >
+                        {showNewPassword
+                          ? <EyeOff size={18} />
+                          : <Eye size={18} />}
+                      </button>
+                    </div>
+
+                    <span className="muted small">
+                      Use at least 8 characters.
+                    </span>
+                  </div>
+
+                  {/* Confirm password */}
+                  <div className="password-field">
+                    <div className="password-input-wrapper">
+                      <input
+                        id="confirm-password"
+                        type={
+                          showConfirmPassword ? 'text' : 'password'
+                        }
+                        placeholder="Re-enter new password"
+                        value={confirmPassword}
+                        onChange={e =>
+                          setConfirmPassword(e.target.value)
+                        }
+                        autoComplete="new-password"
+                        required
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                        aria-label={
+                          showConfirmPassword
+                            ? 'Hide password'
+                            : 'Show password'
+                        }
+                      >
+                        {showConfirmPassword
+                          ? <EyeOff size={18} />
+                          : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Error message */}
+                  {passwordError && (
+                    <div className="password-feedback password-error">
+                      <AlertCircle size={17} />
+                      <span>{passwordError}</span>
+                    </div>
+                  )}
+
+                  {/* Success message */}
+                  {passwordMessage && (
+                    <div className="password-feedback password-success">
+                      <CheckCircle2 size={17} />
+                      <span>{passwordMessage}</span>
+                    </div>
+                  )}
+
+                  <div className="password-form-actions">
+                    <button
+                      type="button"
+                      className="password-cancel-button"
+                      onClick={goBackToSettings}
+                      disabled={passwordLoading}
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="add-button"
+                      disabled={passwordLoading}
+                    >
+                      {passwordLoading
+                        ? 'Updating...'
+                        : 'Update password'}
+                    </button>
+                  </div>
+
+                </form>
+              </section>
+            )}
+
+          </>
+        )}
 
       </div>
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import {
   Home,
@@ -36,6 +35,8 @@ import type {
 } from './types/music';
 
 import './App.css';
+
+type LibraryTab = 'songs' | 'techniques';
 
 function localDateKey(date: Date) {
   const year = date.getFullYear();
@@ -122,11 +123,23 @@ function MusicApp() {
 
   const [activeTab, setActiveTab] = useState<Tab>('home');
 
+  // Library navigation state
+  const [libraryTab, setLibraryTab] =
+    useState<LibraryTab>('songs');
+
+  const [showFinishedSongs, setShowFinishedSongs] =
+    useState(false);
+
+  const [showFinishedTechniques, setShowFinishedTechniques] =
+    useState(false);
+
   const [showAddFriends, setShowAddFriends] = useState(false);
+
   const [selectedFriend, setSelectedFriend] = useState<{
     user_id: string;
     display_name: string;
   } | null>(null);
+
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -181,9 +194,30 @@ function MusicApp() {
     useState('');
 
   const [selectedPracticeInstrument, setSelectedPracticeInstrument] =
-  useState('');
+    useState('');
 
   const [profileName, setProfileName] = useState('');
+
+  // Navigate from Home metrics to the appropriate Library section.
+  function navigateToLibrary(
+    tab: LibraryTab,
+    showFinished: boolean
+  ) {
+    setLibraryTab(tab);
+
+    setShowFinishedSongs(
+      tab === 'songs' && showFinished
+    );
+
+    setShowFinishedTechniques(
+      tab === 'techniques' && showFinished
+    );
+
+    setShowNotifications(false);
+    setShowAddFriends(false);
+    setSelectedFriend(null);
+    setActiveTab('library');
+  }
 
   // Load songs and instruments
   useEffect(() => {
@@ -358,7 +392,7 @@ function MusicApp() {
             )
           `)
           .eq('user_id', user.id)
-    .lt('created_at', monthEnd.toISOString());
+          .lt('created_at', monthEnd.toISOString());
 
       if (songsError) {
         console.error('Failed to load monthly songs:', songsError);
@@ -372,6 +406,7 @@ function MusicApp() {
     loadDashboardData();
   }, [user?.id, selectedMonth]);
 
+  // Load profile name
   useEffect(() => {
     async function loadProfileName() {
       if (!user) {
@@ -419,10 +454,8 @@ function MusicApp() {
       }
     };
 
-    // Initial count
     loadUnreadCount();
 
-    // Listen for new notifications
     const channel = supabase
       .channel(`notifications-${user.id}`)
       .on(
@@ -529,7 +562,6 @@ function MusicApp() {
 
     const now = new Date().toISOString();
 
-    // Preserve the original completion date if already completed.
     const existingMonthlySong = monthlySongs.find(
       song => song.id === id
     );
@@ -542,7 +574,6 @@ function MusicApp() {
         ? existingCompletedAt ?? now
         : null;
 
-    // Update Library immediately.
     setSongs(current =>
       current.map(song =>
         song.id === id
@@ -551,7 +582,6 @@ function MusicApp() {
       )
     );
 
-    // Update Home dashboard immediately.
     setMonthlySongs(current =>
       current.map(song =>
         song.id === id
@@ -568,7 +598,6 @@ function MusicApp() {
       )
     );
 
-    // Save changes to Supabase.
     const { error } = await supabase
       .from('song_progress')
       .upsert(
@@ -588,7 +617,6 @@ function MusicApp() {
       setErrorMessage(error.message);
     }
   }
-
 
   // Delete a song
   async function deleteSong(id: string) {
@@ -863,7 +891,6 @@ function MusicApp() {
 
     const status = completed ? 'completed' : 'learning';
 
-    // Update the UI immediately
     setPracticeItems(current =>
       current.map(existing =>
         existing.id === id
@@ -908,7 +935,6 @@ function MusicApp() {
       return;
     }
 
-    // Reconcile with the saved database record
     setPracticeItems(current =>
       current.map(existing =>
         existing.id === id
@@ -1070,10 +1096,9 @@ function MusicApp() {
         <button
           className="icon-button notification-bell"
           onClick={() => {
-              setUnreadCount(0);
-              setShowNotifications(true)
-            }
-          }
+            setUnreadCount(0);
+            setShowNotifications(true);
+          }}
           aria-label={`Open notifications${
             unreadCount > 0 ? `, ${unreadCount} unread` : ''
           }`}
@@ -1086,7 +1111,6 @@ function MusicApp() {
             </span>
           )}
         </button>
-        
       </header>
 
       <main className="main-content">
@@ -1105,6 +1129,9 @@ function MusicApp() {
             {activeTab === 'home' && (
               <HomePage
                 streakStats={streakStats}
+                practiceDates={streakSessions.map(session =>
+                  localDateKey(new Date(session.practiced_at))
+                )}
                 monthLabel={monthLabel}
                 monthlyPracticeMinutes={monthlyPracticeMinutes}
                 songsLearntThisMonth={songsLearntThisMonth}
@@ -1114,6 +1141,7 @@ function MusicApp() {
                 isCurrentMonth={isCurrentMonth}
                 onChangeMonth={changeMonth}
                 onLogPractice={() => setShowPractice(true)}
+                onNavigateToLibrary={navigateToLibrary}
               />
             )}
 
@@ -1125,6 +1153,12 @@ function MusicApp() {
                 search={search}
                 filter={filter}
                 practiceItems={practiceItems}
+                activeLibraryTab={libraryTab}
+                showFinishedSongs={showFinishedSongs}
+                showFinishedTechniques={showFinishedTechniques}
+                onLibraryTabChange={setLibraryTab}
+                onFinishedSongsChange={setShowFinishedSongs}
+                onFinishedTechniquesChange={setShowFinishedTechniques}
                 onSearchChange={setSearch}
                 onFilterChange={setFilter}
                 onAddSong={() => setShowAddSong(true)}
@@ -1185,8 +1219,8 @@ function MusicApp() {
           active={activeTab === 'home'}
           onClick={() => {
             setShowNotifications(false);
-            setActiveTab('home')}
-          }
+            setActiveTab('home');
+          }}
         />
 
         <NavItem
@@ -1195,8 +1229,8 @@ function MusicApp() {
           active={activeTab === 'library'}
           onClick={() => {
             setShowNotifications(false);
-            setActiveTab('library')}
-          }
+            setActiveTab('library');
+          }}
         />
 
         <NavItem
@@ -1205,8 +1239,8 @@ function MusicApp() {
           active={activeTab === 'together'}
           onClick={() => {
             setShowNotifications(false);
-            setActiveTab('together')}
-          }
+            setActiveTab('together');
+          }}
         />
 
         <NavItem
@@ -1215,8 +1249,8 @@ function MusicApp() {
           active={activeTab === 'profile'}
           onClick={() => {
             setShowNotifications(false);
-            setActiveTab('profile')}
-          }
+            setActiveTab('profile');
+          }}
         />
       </nav>
 
@@ -1349,7 +1383,9 @@ function MusicApp() {
             <select
               id="technique-instrument"
               value={selectedPracticeInstrument}
-              onChange={e => setSelectedPracticeInstrument(e.target.value)}
+              onChange={e =>
+                setSelectedPracticeInstrument(e.target.value)
+              }
               required
             >
               {instruments.map(instrument => (
